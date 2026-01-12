@@ -35,7 +35,7 @@ $currentUser = getCurrentUser();
         </span>
         <span class="brand__text">
           <span class="brand__title">Lịch Sử 12</span>
-          <span class="brand__subtitle">Ôn thi THPT Quốc gia</span>
+          <span class="brand__subtitle">Ôn Thi THPT Lịch Sử</span>
         </span>
       </a>
 
@@ -59,7 +59,7 @@ $currentUser = getCurrentUser();
         <a class="nav__link" href="trac-nghiem.php">
           <i class="fas fa-pen-to-square"></i><span>Trắc nghiệm</span>
         </a>
-
+  
         <?php if (isLoggedIn()): ?>
           <a class="nav__link" href="thong-ke.php">
             <i class="fas fa-chart-column"></i><span>Thống kê</span>
@@ -102,7 +102,7 @@ $currentUser = getCurrentUser();
 
               <div class="user__dropdownList">
                 <?php if (isAdmin()): ?>
-                  <a class="dropdown__item" role="menuitem" href="admin-simple.php">
+                  <a class="dropdown__item dropdown__item--danger" role="menuitem" href="admin-simple.php">
                     <i class="fas fa-cogs"></i><span>Admin System</span>
                   </a>
                 <?php endif; ?>

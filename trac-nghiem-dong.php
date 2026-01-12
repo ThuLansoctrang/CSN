@@ -183,7 +183,7 @@ foreach ($rows as $r) {
     .opt.correct{border-color:rgba(40,167,69,.6);background:rgba(40,167,69,.08)}
     .opt.wrong{border-color:rgba(220,53,69,.6);background:rgba(220,53,69,.06)}
 
-    .feedback{margin-top:12px;padding:12px;border-radius:14px;border:1px dashed rgba(29,53,87,.18);background:rgba(29,53,87,.03);font-weight:700;font-size:15px;color:var(--muted);line-height:1.6}
+    .feedback{ border-color: rgba(40, 167, 69, .45);color: var(--ok);background: rgba(40, 167, 69, .06);margin-top:12px;padding:12px;border-radius:14px;border:1px dashed rgba(29,53,87,.18);border-color: rgba(5, 188, 48, 1);;font-weight:700;font-size:15px;color:var(--muted);line-height:1.6}
     .btnrow{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
     .btn{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;cursor:pointer;transition:.12s;white-space:nowrap}
     .btn.primary{background:var(--primary);border-color:rgba(29,53,87,.35);color:#fff}
@@ -229,8 +229,8 @@ foreach ($rows as $r) {
     .youTag{color:var(--muted);font-weight:800;margin-left:6px}
     .choiceLine.bad{border-color:rgba(220,53,69,.5);background:rgba(220,53,69,.06)}
     .choiceLine.ok{border-color:rgba(40,167,69,.5);background:rgba(40,167,69,.06)}
-    .explain{margin-top:12px;border-top:1px dashed rgba(29,53,87,.18);padding-top:12px;color:var(--muted);font-weight:700;line-height:1.7}
-    .explain strong{color:var(--ink)}
+    .explain{margin-top:12px;border-top:1px dashed rgba(29,53,87,.18);padding-top:12px;color:#15952d;font-weight:700;line-height:1.7}
+    .explain strong{color:#0da710}
   </style>
 </head>
 
@@ -250,7 +250,7 @@ foreach ($rows as $r) {
 
     <div class="topActions">
       <button class="btn danger" id="submitBtn" disabled title="Làm đủ câu mới được nộp bài" type="button">Nộp bài</button>
-      <button class="btn soft hidden" id="backBtn" type="button">← Quay lại làm bài</button>
+      <button class="btn soft hidden" id="backBtn" type="button">Quay lại làm bài</button>
     </div>
   </header>
 
@@ -436,7 +436,7 @@ foreach ($rows as $r) {
     } else {
       feedback.innerHTML = s.locked
         ? (s.status==="ok" ? "Đúng. " + escapeHtml(item.explain || "") : "Sai. " + escapeHtml(item.explain || ""))
-        : "✅ Đã chọn. Làm tiếp hoặc nộp bài khi đủ câu.";
+        : " Đã chọn. Làm tiếp hoặc nộp bài khi đủ câu.";
     }
 
     renderNav();
@@ -453,7 +453,7 @@ foreach ($rows as $r) {
   function checkCurrent(){
     const s = state[current];
     if(s.selected === null){
-      feedback.innerHTML = "⚠️ Chưa chọn mà đòi kiểm tra? Chọn đi nào!!!";
+      feedback.innerHTML = " Chưa chọn mà đòi kiểm tra? Chọn đi nào!!!";
       return;
     }
     s.locked = true;
@@ -521,8 +521,8 @@ foreach ($rows as $r) {
         const isCorrect = (oi === correctIndex);
         const isChosenWrong = (s.selected === oi && s.selected !== correctIndex);
         const cls = isCorrect ? "ok" : (isChosenWrong ? "bad" : "");
-        const mark = isCorrect ? "✅" : (isChosenWrong ? "❌" : "");
-        const who = (s.selected === oi) ? '<span class="youTag">(Bạn chọn)</span>' : "";
+        const mark = isCorrect ? "" : (isChosenWrong ? "" : "");
+        const who = (s.selected === oi) ? '' : "";
         return `
           <div class="choiceLine ${cls}">
             <div class="label">${escapeHtml(op.k)}</div>

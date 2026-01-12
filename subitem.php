@@ -65,6 +65,9 @@ function truncate_vi($raw, $max = 110) {
     }
     return (strlen($raw) > $max) ? (substr($raw, 0, $max) . '...') : $raw;
 }
+
+/* CHỈ THÊM: link làm bài trắc nghiệm theo lesson hiện tại */
+$quiz_url = 'trac-nghiem-dong.php?lesson=' . (int)$item_info['lesson_id'];
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -259,7 +262,6 @@ function truncate_vi($raw, $max = 110) {
         padding: 16px 14px;
       }
     }
-
   </style>
 </head>
 
@@ -270,9 +272,6 @@ function truncate_vi($raw, $max = 110) {
     <div class="container">
       <div class="reading-wrap">
 
-        <!-- Breadcrumb kiểu premium -->
-        
-
         <!-- Hero: dễ đọc như ảnh -->
         <div class="reader-hero">
           <div class="reader-hero__top">
@@ -280,14 +279,12 @@ function truncate_vi($raw, $max = 110) {
               <span><i class="fas fa-layer-group"></i> <?php echo h($item_info['topic_name']); ?></span>
               <span> <?php echo h($item_info['lesson_title']); ?></span>
               <span><i class="fas fa-file-alt"></i> Trang <?php echo (int)$item_info['item_page_start']; ?> - <?php echo (int)$item_info['item_page_end']; ?></span>
-              
             </div>
 
             <div class="reader-hero__title">
               <?php echo h($item_info['item_title']); ?>
             </div>
           </div>
-
 
         <?php if (empty($subitems)): ?>
           <div class="subitem-block" style="margin-top:14px;">
@@ -305,7 +302,6 @@ function truncate_vi($raw, $max = 110) {
               $img2  = trim((string)($subitem['image_url_1'] ?? ''));
               $content = trim((string)($subitem['subitem_content'] ?? ''));
             ?>
-
 
               <div class="subitem-body">
                 <?php if ($img1 !== '' || $img2 !== ''): ?>
@@ -333,11 +329,16 @@ function truncate_vi($raw, $max = 110) {
           <?php endforeach; ?>
         <?php endif; ?>
 
-        <div style="margin-top:16px; display:flex; justify-content:flex-start;">
-          <a class="btn btn-outline" href="item.php?lesson=<?php echo (int)$item_info['lesson_id']; ?>">
-            <i class="fas fa-arrow-left"></i> Quay lại bài
-          </a>
-        </div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; width:100%;">
+  <a class="btn btn-outline" href="item.php?lesson=<?php echo (int)$item_info['lesson_id']; ?>">
+    Quay lại bài
+  </a>
+
+  <a class="btn btn-outline" href="<?php echo $quiz_url; ?>">
+    Làm bài trắc nghiệm
+  </a>
+</div>
+
 
       </div>
     </div>

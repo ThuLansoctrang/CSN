@@ -154,8 +154,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// =========================
+// API BIỂU ĐỒ THEO TỪNG BÀI HỌC (AJAX)
+// GET: thong-ke.php?action=get_histogram
+// Trả về: labels (Bài ...), avg (điểm TB %), attempts (số lần làm)
+// =========================
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['action']) && $_GET['action'] === 'get_histogram') {
+    header('Content-Type: application/json; charset=utf-8');
 
-// Lấy thống kê kết quả trắc nghiệm
+    $user_id = (int)$_SESSION['user_id'];
+
+    $stmt = $conn->prepare("
+      SELECT
+        l.lesson_id,
+        l.lesson_title,
+        COUNT(qr.result_id) AS attempts,
+        ROUND(AVG(qr.score / qr.total_questions * 100), 1) AS avg_pct
+      FROM lessons l
+      LEFT JOIN quiz_results qr
+        ON qr.lesson_id = l.lesson_id
+       AND qr.user_id = ?
+      GROUP BY l.lesson_id, l.lesson_title
+      ORDER BY l.lesson_id
+    ");
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $rs = $stmt->get_result();
+
+    $labels = [];
+    $avg = [];
+    $attempts = [];
+
+    while ($row = $rs->fetch_assoc()) {
+        $labels[] = "Bài " . (int)$row['lesson_id'];
+        $attempts[] = (int)$row['attempts'];
+        $avg[] = ((int)$row['attempts'] > 0 && $row['avg_pct'] !== null) ? (float)$row['avg_pct'] : 0;
+    }
+
+    $stmt->close();
+
+    echo json_encode([
+      'success' => true,
+      'labels' => $labels,
+      'avg' => $avg,
+      'attempts' => $attempts
+    ]);
+    exit;
+}
+
+
+// Lấy thống kê kết quả trắc nghiệm (danh sách lần làm)
 $stmt = $conn->prepare("
     SELECT 
         quiz_name,
@@ -494,12 +542,15 @@ $conn->close();
                 </div>
             </div>
 
-         
-
             <!-- Kết quả trắc nghiệm -->
             <h2 class="section-title">
                 <i class="fas fa-list-alt"></i> Kết Quả Trắc Nghiệm
             </h2>
+
+            <!-- CHỈ BIỂU ĐỒ (không còn bảng điểm theo bài) -->
+            <div class="quiz-results-table" style="padding:14px; margin-bottom:14px;">
+                <canvas id="scoreHistogram" height="110"></canvas>
+            </div>
 
             <?php if (empty($quizResults)): ?>
                 <div class="empty-state">
@@ -588,5 +639,76 @@ $conn->close();
     </footer>
 
     <script src="script.js"></script>
+
+    <!-- CHỈ THÊM: Chart.js + vẽ biểu đồ theo từng bài + tự cập nhật -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      let histogramChart = null;
+
+      async function refreshHistogram() {
+        try {
+          const res = await fetch('thong-ke.php?action=get_histogram', { cache: 'no-store' });
+          const data = await res.json();
+          if (!data || !data.success) return;
+
+          const canvas = document.getElementById('scoreHistogram');
+          if (!canvas) return;
+
+          const ctx = canvas.getContext('2d');
+
+          const chartData = {
+            labels: data.labels,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Điểm trung bình (%)',
+                data: data.avg,
+                yAxisID: 'y'
+              },
+              {
+                type: 'line',
+                label: 'Số lần làm',
+                data: data.attempts,
+                yAxisID: 'y1',
+                tension: 0.25
+              }
+            ]
+          };
+
+          const options = {
+            responsive: true,
+            animation: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                title: { display: true, text: 'Điểm (%)' }
+              },
+              y1: {
+                beginAtZero: true,
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                ticks: { precision: 0 },
+                title: { display: true, text: 'Số lần làm' }
+              }
+            }
+          };
+
+          if (!histogramChart) {
+            histogramChart = new Chart(ctx, { data: chartData, options });
+          } else {
+            histogramChart.data.labels = chartData.labels;
+            histogramChart.data.datasets[0].data = chartData.datasets[0].data;
+            histogramChart.data.datasets[1].data = chartData.datasets[1].data;
+            histogramChart.update();
+          }
+        } catch (e) {
+          console.warn('Chart error:', e);
+        }
+      }
+
+      refreshHistogram();
+      setInterval(refreshHistogram, 10000);
+    </script>
 </body>
 </html>
